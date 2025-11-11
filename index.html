@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <base target="_self">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Awakened - Steampunk Roleplay</title>
+  <meta name="description" content="Immerse yourself in Awakened - a Victorian-era steampunk roleplay world of mystery, machinery, and adventure">
+  <script src="tailwind.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brass': '#B8860B',
+            'copper': '#B87333',
+            'steam': '#E8E8E8',
+            'cog-brown': '#8B4513',
+            'vintage-paper': '#F5E6D3',
+            'industrial-dark': '#1A1A1A'
+          },
+          fontFamily: {
+            'cinzel': ['Cinzel', 'serif'],
+            'crimson': ['Crimson Text', 'serif']
+          },
+          backgroundImage: {
+            'parchment': "url('data:image/svg+xml,%3Csvg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noise\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.9\" numOctaves=\"1\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100\" height=\"100\" filter=\"url(%23noise)\" opacity=\"0.1\"/%3E%3C/svg%3E')",
+            'brass-texture': "linear-gradient(45deg, #B8860B 25%, transparent 25%), linear-gradient(-45deg, #B8860B 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #B8860B 75%), linear-gradient(-45deg, transparent 75%, #B8860B 75%)"
+          }
+        }
+      }
+    }
+  </script>
+
+  <style></style>
+  <link rel="stylesheet" href="style.css">
+</head><body class="min-h-screen bg-gradient-to-br from-[#0d0d0d] to-[#1a1a1a] text-steam font-crimson relative">
+  <canvas id="stars-bg" class="fixed top-0 left-0 w-full h-full z-[0] pointer-events-none"></canvas>
+
+  <!-- Header -->
+  <header class="relative bg-industrial-dark border-b-4 border-brass z-50">
+    <div class="container mx-auto px-4 py-6 flex justify-between items-center relative z-[60]">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-brass rounded-full flex items-center justify-center">
+          <i class="fas fa-cog text-industrial-dark"></i>
+        </div>
+        <h1 class="text-2xl font-cinzel text-brass">Thera slash Alastair</h1>
+      </div>
+
+      <!-- Tombol hamburger -->
+      <button id="menu-toggle" class="lg:hidden text-brass text-3xl focus:outline-none">☰</button>
+
+      <!-- Navigasi (desktop / mobile container) -->
+      <nav id="nav-menu"
+  class="hidden lg:flex flex-col lg:flex-row absolute lg:static
+  top-20 right-4 lg:right-auto bg-industrial-dark/95 border-2 border-brass 
+  rounded-lg p-4 lg:p-0 shadow-[0_0_25px_rgba(255,215,0,0.3)] z-[70]
+  transform origin-top transition-all duration-500 ease-out divide-y divide-brass/40 overflow-hidden">
+  
+  <a href="#lore" class="nav-link text-steam hover:text-brass px-3 py-2 block text-center nav-divider">Lore</a>
+  <a href="#characters" class="nav-link text-steam hover:text-brass px-3 py-2 block text-center nav-divider">Characters</a>
+  <a href="#factions" class="nav-link text-steam hover:text-brass px-3 py-2 block text-center nav-divider">Factions</a>
+  <a href="#map" class="nav-link text-steam hover:text-brass px-3 py-2 block text-center nav-divider">World Map</a>
+  <a href="#rules" class="nav-link text-steam hover:text-brass px-3 py-2 block text-center nav-divider">Rules</a>
+</nav>
+    </div>
+
+    <!-- Overlay blur (dipasang sekali, berada di bawah nav karena z-index lebih kecil) -->
+    <div id="menu-overlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-[55] transition-opacity duration-300"></div>
+  </header>
+
+  <!-- Main -->
+  <main class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+
+      <!-- Konten utama -->
+      <div class="lg:w-3/4 space-y-12">
+
+        <!-- Hero -->
+        <section class="bg-gradient-to-r from-industrial-dark to-cog-brown p-8 rounded-lg border-2 border-brass relative overflow-hidden">
+          <div class="absolute top-4 right-4 w-12 h-12 bg-brass rounded-full gear-rotate opacity-50"></div>
+          <div class="relative z-10">
+            <h2 class="text-3xl font-cinzel text-brass mb-4">Welcome to the Age of Steam and Wonder</h2>
+            <p class="text-lg text-steam mb-6">In a world where Victorian elegance meets mechanical marvels, the boundaries of reality blur. Join the awakened souls who dare to challenge the established order.</p>
+            <div class="flex space-x-4">
+              <button onclick="window.location.href='journey.html'" class="border-2 border-brass text-brass px-6 py-3 rounded font-cinzel hover:bg-brass hover:text-industrial-dark transition-colors duration-300">Begin Your Journey</button>
+              <button onclick="window.location.href='journey.html'" class="border-2 border-brass text-brass px-6 py-3 rounded font-cinzel hover:bg-brass hover:text-industrial-dark transition-colors duration-300">Explore Lore</button>
+            </div>
+          </div>
+        </section>
+        
+        <div class="bg-industrial-dark border-2 border-copper p-6 rounded-lg mb-6">
+  <h3 class="text-xl font-cinzel text-brass mb-4">Recent Announcements</h3>
+  
+  <!-- INI KONTENER ANNOUNCEMENT OTOMATIS -->
+  <div id="announcement-container" class="space-y-4">
+    <p class="text-steam text-sm">Loading announcements...</p>
+  </div>
+</div>
+
+        <!-- Lore -->
+        <div id="lore" class="space-y-4">
+        <section id="lore" class="bg-gradient-to-r from-industrial-dark to-cog-brown p-8 rounded-lg border-2 border-brass shadow-lg relative overflow-hidden">
+          <div class="rounded-3xl">
+  <button id="toggle-chronicles" 
+          class="flex items-center justify-between w-full text-left text-2xl font-cinzel text-brass focus:outline-none">
+    <span>Mike disodok goblin</span>
+    <svg id="arrow-icon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+<div id="chronicles-content" class="mt-4 text-steam text-lg leading-relaxed overflow-hidden max-h-0 transition-all duration-700 ease-in-out space-y-4">
+  <p>Awakened bukan sekadar dunia; ia adalah napas terakhir para dewa yang tertidur, berubah menjadi kehidupan yang abadi. Tanahnya terlahir dari kesadaran, langitnya dari ingatan, dan lautnya dari mimpi. Di sini, waktu tidak berjalan lurus — ia berputar mengikuti kehendak jiwa. Siang bisa abadi bagi mereka yang bahagia, dan malam bisa panjang bagi yang tersesat dalam penyesalan.</p>
+
+  <p>Dunia ini bagaikan simfoni alam yang hidup — hutan hijau menjulur sejauh mata memandang, pepohonannya bercahaya lembut seperti menampung roh-roh purba yang tenang. Udara di sana wangi dan lembut, mampu membuat siapa pun merasa seolah telah pulang ke rumah setelah ribuan tahun mengembara. Bila kau berdiam cukup lama, kau akan mendengar bisikan samar — bukan dari angin, tapi dari jiwa dunia itu sendiri, yang terus bernyanyi agar tak dilupakan.</p>
+
+  <p>Dari hutan itu mengalir sungai jernih menuju lautan biru, di mana langit dan air bertemu tanpa batas. Ombaknya berkilau seperti kaca cair, mencerminkan wajah para pelaut yang pernah memohon keselamatan. Di kedalaman laut itu tersimpan denyut jantung dunia, Aetherion — energi yang membuat semua hal di Awakened tetap hidup, bergetar, dan sadar akan keberadaannya. Beberapa orang berkata, jika kau tenggelam cukup dalam, kau akan melihat cahaya besar berwarna emas, dan mendengar suara lembut yang menanyakan namamu. Siapa pun yang menjawab... tidak pernah muncul lagi ke permukaan.</p>
+
+  <p>Menjulang di kejauhan, pegunungan tinggi menembus awan seperti menara yang menghubungkan bumi dengan langit. Dari puncaknya, petir menari tanpa henti, dan setiap kilatan cahaya membentuk tulisan kuno di udara — firman-firman dewa yang kini membisu. Gunung-gunung itu disebut pilar ingatan, tempat di mana langit masih mengingat bentuk awal penciptaannya. Tak ada manusia yang pernah mendaki sampai puncak; yang berani mencoba, konon berubah menjadi batu agar tak melupakan keindahan yang mereka lihat.</p>
+
+  <p>Namun bukan hanya hutan, laut, dan gunung yang bernyawa. Di antara mereka membentang hamparan rumput hijau luas yang abadi, tempat langit berwarna emas dan angin selalu hangat. Tanahnya seolah bernafas lembut — dan jika seseorang berlutut, mereka akan mendengar bisikan jutaan suara kecil di bawah tanah: sisa ingatan dari mereka yang pernah hidup, dan kini menjadi bagian dari bumi itu sendiri. Di sanalah semua kehidupan Awakened berpadu: akar dari hutan, angin dari pegunungan, uap dari laut, dan cahaya dari langit.</p>
+
+  <p>Tak ada batas antara satu tempat dan tempat lain, karena Awakened adalah satu tubuh yang hidup — satu kesadaran besar yang terus bermimpi agar para dewa tak pernah benar-benar mati. Energinya, Aetherion, mengalir dalam setiap batu, tetes air, dan napas makhluk yang ada. Ia adalah denyut nadi dunia, sekaligus kenangan terakhir dari mereka yang menciptakannya.</p>
+
+  <p><em>Namun legenda kuno berkata:</em></p>
+
+  <p><strong>“Ketika Aetherion bergetar terlalu kuat, dunia akan benar-benar terjaga.<br>
+  Dan saat itu, yang hidup akan mengingat bahwa mereka hanyalah mimpi yang bermimpi.”</strong></p>
+  
+  <em><strong>©Lore by Thera (dibantuin ChatGPT jir)</strong></em>
+
+  <div class="text-center mt-8">
+    <button id="close-chronicles" 
+      class="border-2 border-brass text-brass px-6 py-3 rounded font-cinzel hover:bg-brass hover:text-industrial-dark transition-colors duration-300">
+      Close Lore ▲
+    </button>
+  </div>
+</div>
+  
+  </div>
+</div>
+          
+          </div>
+        </section>
+
+        <!-- Characters -->
+        <section id="characters" class="bg-industrial-dark border-2 border-copper p-8 rounded-lg">
+          <h2 class="text-3xl font-cinzel text-copper mb-6">Forge Your Legacy</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-cog-brown p-6 rounded border border-brass">
+              <h3 class="text-xl font-cinzel text-brass mb-3">Aether-Touched</h3>
+              <p class="text-steam">Those born with the ability to see and manipulate the Aetheric currents. Masters of steam and machinery.</p>
+            </div>
+            <div class="bg-cog-brown p-6 rounded border border-brass">
+              <h3 class="text-xl font-cinzel text-brass mb-3">Gearwrights</h3>
+              <p class="text-steam">Brilliant engineers who build impossible machines using forbidden knowledge and precision craftsmanship.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Factions -->
+        <section id="factions" class="bg-gradient-to-br from-industrial-dark to-brass p-8 rounded-lg border-2 border-copper">
+          <h2 class="text-3xl font-cinzel text-steam mb-6">The Great Houses</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-industrial-dark p-4 rounded border border-copper text-center">
+              <i class="fas fa-crown text-brass text-2xl mb-2"></i>
+              <h4 class="font-cinzel text-brass">Imperial Loyalists</h4>
+              <p class="text-steam text-sm">Preservers of tradition and order</p>
+            </div>
+            <div class="bg-industrial-dark p-4 rounded border border-copper text-center">
+              <i class="fas fa-cogs text-brass text-2xl mb-2"></i>
+              <h4 class="font-cinzel text-brass">Technocratic Union</h4>
+              <p class="text-steam text-sm">Progress through mechanical advancement</p>
+            </div>
+            <div class="bg-industrial-dark p-4 rounded border border-copper text-center">
+              <i class="fas fa-eye text-brass text-2xl mb-2"></i>
+              <h4 class="font-cinzel text-brass">Aether Seekers</h4>
+              <p class="text-steam text-sm">Explorers of the unknown dimensions</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- World Map -->
+        <section id="map" class="bg-cog-brown p-8 rounded-lg border-4 border-brass relative overflow-hidden">
+          <div class="absolute inset-0 steam-effect opacity-20"></div>
+          <h2 class="text-3xl font-cinzel text-brass mb-6 relative z-10">The Known World</h2>
+          <div class="bg-industrial-dark p-6 rounded border border-copper relative z-10">
+            <img src="https://picsum.photos/800/400?random=1" alt="Steampunk world map showing floating islands and mechanical cities" class="w-full rounded border-2 border-brass" loading="lazy">
+            <div class="mt-4 text-steam">
+              <p>From the floating city of Aethelburg to the underground workshops of Cogsworth, explore a world transformed by steam and wonder.</p>
+              <div class="flex justify-center">
+              <button onclick="window.location.href='map.html'" 
+        class="border-2 border-brass text-brass px-6 py-3 rounded font-cinzel hover:bg-brass hover:text-industrial-dark transition-colors duration-300 mt-6">
+  Explore The Map
+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rules -->
+        <section id="rules" class="parchment-bg p-8 rounded-lg border-4 border-cog-brown">
+          <h2 class="text-3xl font-cinzel text-cog-brown mb-6">Code of Conduct</h2>
+          <div class="space-y-4 text-cog-brown">
+            <div class="flex items-start space-x-3">
+              <i class="fas fa-shield-alt text-brass mt-1"></i>
+              <div>
+                <h4 class="font-cinzel text-lg">Respect Fellow Adventurers</h4>
+                <p>All players deserve a safe and enjoyable experience. Harassment of any kind will not be tolerated.</p>
+              </div>
+            </div>
+            <div class="flex items-start space-x-3">
+              <i class="fas fa-book text-brass mt-1"></i>
+              <div>
+                <h4 class="font-cinzel text-lg">Stay In Character</h4>
+                <p>Maintain the steampunk atmosphere and help build an immersive world for everyone.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div> <!-- /.konten utama -->
+
+      <!-- Sidebar -->
+      <aside class="lg:w-1/4 space-y-6">
+
+        <div class="border-2 border-brass rounded-xl p-4 text-center my-4">
+          <h2 class="text-center text-xl font-cinzel text-brass mb-2">CURRENT TIME</h2>
+          <div class="text-center">
+            <div class="glitch-text" id="wib" data-text="WIB : --:--:--"></div><br>
+            <div class="glitch-text" id="wita" data-text="WITA : --:--:--"></div><br>
+            <div class="glitch-text" id="wit" data-text="WIT : --:--:--"></div>
+          </div>
+        </div>
+
+
+        <div class="bg-cog-brown border-2 border-brass p-6 rounded-lg">
+          <h3 class="text-xl font-cinzel text-brass mb-4">Active Threads</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center border-b border-copper pb-2">
+              <span class="text-steam text-sm">"The Brass Cathedral Heist"</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-copper pb-2">
+              <span class="text-steam text-sm">"Aetheric Anomalies in London"</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-industrial-dark border-t-4 border-brass mt-12">
+    <div class="container mx-auto px-4 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h4 class="font-cinzel text-brass text-lg mb-4">Connect With Us</h4>
+          <div class="flex space-x-4">
+            <a href="#" class="social-link w-10 h-10 bg-brass rounded-full flex items-center justify-center text-industrial-dark hover:bg-copper transition-colors duration-300">
+              <i class="fab fa-discord"></i>
+            </a>
+            <a href="#" class="social-link w-10 h-10 bg-brass rounded-full flex items-center justify-center text-industrial-dark hover:bg-copper transition-colors duration-300">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="social-link w-10 h-10 bg-brass rounded-full flex items-center justify-center text-industrial-dark hover:bg-copper transition-colors duration-300">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-cinzel text-brass text-lg mb-4">Quick Links</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-steam hover:text-brass transition-colors duration-300">Code of Conduct</a></li>
+            <li><a href="#" class="text-steam hover:text-brass transition-colors duration-300">Staff Applications</a></li>
+            <li><a href="#" class="text-steam hover:text-brass transition-colors duration-300">Support Forum</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-cinzel text-brass text-lg mb-4">Contact</h4>
+          <p class="text-steam">Thera ganteng/Luzt</p>
+          <p class="text-steam text-sm mt-2">© 1889 Awakened Roleplay. All chronometers synchronized.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- hanya panggil script eksternal (script logic pindah ke script.js) -->
+  <script src="script.js" defer></script>
+</body>
+</html>

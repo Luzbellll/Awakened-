@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awakened - Steampunk World Map</title>
+    <meta name="description" content="Interactive steampunk world map of Awakened with brass markers and lore panels">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="tailwind.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brass': '#b08d57',
+                        'copper': '#b87333',
+                        'amber': '#ffbf00',
+                        'dark-brown': '#3a2618',
+                        'parchment': '#f5e6d3',
+                        'aged-brass': '#8b7355',
+                        'steam-blue': '#e8f4f8'
+                    },
+                    fontFamily: {
+                        'cinzel': ['Cinzel', 'serif'],
+                        'cormorant': ['Cormorant Garamond', 'serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'gear-spin': 'gearSpin 8s linear infinite',
+                        'steam': 'steam 4s ease-out infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        gearSpin: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        },
+                        steam: {
+                            '0%': { 
+                                transform: 'translateY(0) scale(1)',
+                                opacity: '1'
+                            },
+                            '100%': { 
+                                transform: 'translateY(-100px) scale(2)',
+                                opacity: '0'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .map-container {
+            background: linear-gradient(135deg, #2c1810 0%, #3a2618 50%, #4a3524 100%);
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(184, 115, 51, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(176, 141, 87, 0.1) 0%, transparent 50%);
+        }
+        
+        .city-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #ffbf00 0%, #b08d57 70%, #8b7355 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 20px rgba(255, 191, 0, 0.6),
+                0 0 40px rgba(255, 191, 0, 0.3),
+                inset 0 0 10px rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .city-marker:hover {
+            transform: scale(1.3);
+            box-shadow: 
+                0 0 30px rgba(255, 191, 0, 0.8),
+                0 0 60px rgba(255, 191, 0, 0.4);
+        }
+        
+        .city-marker::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 1px solid rgba(255, 191, 0, 0.4);
+            border-radius: 50%;
+            animation: pulse-slow 2s infinite;
+        }
+        
+        .lore-panel {
+            background: linear-gradient(145deg, #3a2618 0%, #2c1810 100%);
+            border: 2px solid #b08d57;
+            box-shadow: 
+                0 0 30px rgba(176, 141, 87, 0.3),
+                inset 0 0 20px rgba(255, 191, 0, 0.1),
+                0 10px 40px rgba(0, 0, 0, 0.5);
+            position: fixed;
+            bottom: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            height: 400px;
+            border-radius: 12px 12px 0 0;
+            z-index: 100;
+            transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .lore-panel.active {
+            bottom: 0;
+        }
+        
+        .lore-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffbf00, transparent);
+            animation: steam 3s ease-in-out infinite;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .steam-particle {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(to top, transparent, rgba(232, 244, 248, 0.8), transparent);
+            border-radius: 2px;
+            animation: steam 4s ease-out infinite;
+        }
+        
+        .gear {
+            position: absolute;
+            background: radial-gradient(circle, #8b7355 0%, #3a2618 100%);
+            border: 2px solid #b08d57;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                inset 0 0 10px rgba(0, 0, 0, 0.5),
+                0 0 10px rgba(176, 141, 87, 0.3);
+        }
+        
+        .gear::before {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background: #3a2618;
+            border-radius: 50%;
+            border: 1px solid #b08d57;
+        }
+        
+        .gear-tooth {
+            position: absolute;
+            background: #b08d57;
+            width: 20%;
+            height: 40%;
+            top: -20%;
+            left: 40%;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-dark-brown font-cormorant text-parchment overflow-hidden">
+    <!-- Steam Particles -->
+    <div id="steamContainer" class="fixed inset-0 pointer-events-none z-0"></div>
+    
+    <!-- Floating Gears -->
+    <div class="fixed top-10 left-10 w-16 h-16 z-0">
+        <div class="gear w-full h-full animate-float">
+            <div class="gear-tooth"></div>
+            <div class="gear-tooth" style="transform: rotate(45deg); top: 10%; left: 70%;"></div>
+            <div class="gear-tooth" style="transform: rotate(90deg); top: 40%; left: 100%;"></div>
+            <div class="gear-tooth" style="transform: rotate(135deg); top: 70%; left: 70%;"></div>
+            <div class="gear-tooth" style="transform: rotate(180deg); top: 100%; left: 40%;"></div>
+            <div class="gear-tooth" style="transform: rotate(225deg); top: 70%; left: 10%;"></div>
+            <div class="gear-tooth" style="transform: rotate(270deg); top: 40%; left: -20%;"></div>
+            <div class="gear-tooth" style="transform: rotate(315deg); top: 10%; left: 10%;"></div>
+        </div>
+    </div>
+    
+    <div class="fixed top-10 right-10 w-12 h-12 z-0">
+        <div class="gear w-full h-full animate-gear-spin">
+            <div class="gear-tooth" style="height: 30%;"></div>
+            <div class="gear-tooth" style="transform: rotate(60deg);"></div>
+            <div class="gear-tooth" style="transform: rotate(120deg);"></div>
+            <div class="gear-tooth" style="transform: rotate(180deg);"></div>
+            <div class="gear-tooth" style="transform: rotate(240deg);"></div>
+            <div class="gear-tooth" style="transform: rotate(300deg);"></div>
+        </div>
+    </div>
+
+    <header class="relative z-20 bg-dark-brown/80 backdrop-blur-sm border-b-2 border-brass/30">
+        <div class="container mx-auto px-4 py-4">
+            <h1 class="font-cinzel text-3xl md:text-4xl text-amber text-center drop-shadow-lg">
+                The World of Awakened
+            </h1>
+            <p class="text-center text-parchment/80 mt-2 text-lg">
+                A Steampunk Interactive Atlas
+            </p>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Map Container -->
+        <div class="map-container min-h-screen relative overflow-hidden">
+            <div class="absolute inset-0 bg-[url('map.png')] bg-cover bg-center opacity-60"></div>
+
+            
+            <!-- City Markers -->
+            <div class="city-marker" style="top: 45%; left: 50%;" data-city="aeth">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Aeth - The Heart
+                </div>
+            </div>
+            
+            <div class="city-marker" style="top: 20%; left: 50%;" data-city="northvale">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Northvale
+                </div>
+            </div>
+            
+            <div class="city-marker" style="top: 45%; left: 80%;" data-city="eastmere">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Eastmere
+                </div>
+            </div>
+            
+            <div class="city-marker" style="top: 45%; left: 10%;" data-city="westforge">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Westforge
+                </div>
+            </div>
+            
+            <div class="city-marker" style="top: 49%; left: 30%;" data-city="brass-hollow">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Brass Hollow
+                </div>
+            </div>
+            
+            <div class="city-marker" style="top: 55%; left: 68%;" data-city="southreach">
+                <div class="city-tooltip absolute -top-8 left-1/2 transform -translate-x-1/2 bg-dark-brown border border-brass px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 transition-opacity duration-300">
+                    Southreach
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lore Panel -->
+    <div id="lorePanel" class="lore-panel">
+        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 w-12 h-6 bg-brass rounded-t-lg border-t border-l border-r border-brass"></div>
+        
+        <div class="h-full flex flex-col">
+            <!-- Panel Header -->
+            <div class="p-4 border-b border-brass/50">
+                <h2 id="cityName" class="font-cinzel text-2xl text-amber text-center"></h2>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex border-b border-brass/30">
+                <button class="tab-button flex-1 py-3 font-cinzel text-parchment/80 hover:text-amber transition-colors border-r border-brass/30" data-tab="info">
+                    INFO
+                </button>
+                <button class="tab-button flex-1 py-3 font-cinzel text-parchment/80 hover:text-amber transition-colors border-r border-brass/30" data-tab="characters">
+                    CHARACTERS
+                </button>
+                <button class="tab-button flex-1 py-3 font-cinzel text-parchment/80 hover:text-amber transition-colors" data-tab="events">
+                    EVENTS
+                </button>
+            </div>
+            
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <div id="tab-info" class="tab-content">
+                    <div id="cityInfo" class="space-y-4"></div>
+                </div>
+                
+                <div id="tab-characters" class="tab-content">
+                    <div id="cityCharacters" class="space-y-4"></div>
+                </div>
+                
+                <div id="tab-events" class="tab-content">
+                    <div id="cityEvents" class="space-y-4"></div>
+                </div>
+            </div>
+            
+            <!-- Close Button -->
+            <div class="p-4 border-t border-brass/50">
+                <button id="closePanel" class="w-full py-2 bg-brass/20 border border-brass rounded font-cinzel text-parchment hover:bg-brass/30 transition-colors">
+                    CLOSE MECHANISM
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // City Data
+        const cityData = {
+            "aeth": {
+                "name": "Aeth - The Heart of Awakened",
+                "info": `Aeth stands as the central hub of technological advancement in Awakened. Built around the Great Gearworks, this city pulses with the rhythmic hum of steam engines and clockwork mechanisms. The air is thick with the scent of oil and coal, while brass pipes snake through buildings like metallic veins.
+
+The Central Spire, a magnificent brass tower, channels geothermal energy from deep within the earth, powering the entire city's intricate network of gears and pistons.`,
+                "characters": [
+                    {
+                        "name": "Master Engineer Valerius",
+                        "description": "Chief Architect of the Great Gearworks, known for his revolutionary steam compression systems."
+                    },
+                    {
+                        "name": "Lady Seraphina Brass",
+                        "description": "Wealthy industrialist who controls the city's main brass foundries and pipe networks."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "The Great Synchronization",
+                        "description": "Annual event where all city clocks are synchronized to the Central Spire's master gear."
+                    },
+                    {
+                        "title": "Steam Festival",
+                        "description": "Week-long celebration of technological achievements with brass parades and gear exhibitions."
+                    }
+                ]
+            },
+            "northvale": {
+                "name": "Northvale - The Frostbitten Forge",
+                "info": `Perched on the northern glaciers, Northvale survives through advanced steam heating systems that melt the perpetual ice. The city is carved directly into the mountain ice, with brass pipes glowing orange against the blue frozen walls.
+
+The Northern Gearworks harness geothermal vents to power massive heating coils that keep the city habitable.`,
+                "characters": [
+                    {
+                        "name": "Frost-Keeper Gunnar",
+                        "description": "Master of the thermal regulation systems that prevent the city from freezing solid."
+                    },
+                    {
+                        "name": "Ice-Shaper Elara",
+                        "description": "Artisan who carves intricate clockwork into the glacial walls using steam-powered tools."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "The Thawing Ceremony",
+                        "description": "Seasonal ritual where the main steam conduits are cleared of ice buildup."
+                    },
+                    {
+                        "title": "Frost Gear Competition",
+                        "description": "Contest to create the most efficient steam engine in sub-zero conditions."
+                    }
+                ]
+            },
+            "eastmere": {
+                "name": "Eastmere - Port of Infinite Horizons",
+                "info": `Eastmere's brass docks stretch into the misty eastern seas, where steam-powered ships arrive carrying exotic goods and strange technologies. The city smells of salt, steam, and foreign spices.
+
+The Harbor Master's Tower uses complex lens systems and steam whistles to guide ships through the treacherous coastal mists.`,
+                "characters": [
+                    {
+                        "name": "Captain Steam-Beard",
+                        "description": "Legendary sea captain who navigates using only steam pressure readings and star charts."
+                    },
+                    {
+                        "name": "Harbor Master Ling",
+                        "description": "Controller of the intricate network of steam-powered cranes and loading mechanisms."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "The Fog Navigation",
+                        "description": "Annual competition where captains race through dense fog using only steam instruments."
+                    },
+                    {
+                        "title": "Importers' Gala",
+                        "description": "Grand exhibition of exotic steam-tech from across the seas."
+                    }
+                ]
+            },
+            "westforge": {
+                "name": "Westforge - The Mountain's Anvil",
+                "info": `Carved deep into the western mountains, Westforge echoes with the constant hammering of massive steam-powered forges. The entire city glows with the heat of molten brass and copper.
+
+The Mountain Heart Forge uses redirected lava flows to achieve temperatures previously unimaginable, allowing for the creation of revolutionary alloys.`,
+                "characters": [
+                    {
+                        "name": "Forge-Master Brom",
+                        "description": "Giant of a man who personally operates the Great Anvil steam hammer."
+                    },
+                    {
+                        "name": "Alloy-Shaper Kael",
+                        "description": "Genius metallurgist who discovered the brass-copper amalgam that revolutionized steam tech."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "The Great Striking",
+                        "description": "Ceremony where new city bells are cast using synchronized steam hammers."
+                    },
+                    {
+                        "title": "Forge-Fire Festival",
+                        "description": "Night where the forges burn brightest, creating spectacular steam displays against the mountain."
+                    }
+                ]
+            },
+            "brass-hollow": {
+                "name": "Brass Hollow - The Underground Marvel",
+                "info": `Hidden within a massive underground cavern, Brass Hollow's buildings are built into the walls and connected by brass bridges and steam elevators. Glowing fungi provide natural light, enhanced by countless brass lanterns.
+
+The Central Geyser powers the city's needs, with steam pipes running through crystal formations that amplify their efficiency.`,
+                "characters": [
+                    {
+                        "name": "Cave-Warden Nyssa",
+                        "description": "Keeper of the underground ecosystems and master of the fungal-light cultivation."
+                    },
+                    {
+                        "name": "Echo-Engineer Doran",
+                        "description": "Inventor who uses the cavern's natural acoustics to create revolutionary sound-based steam controls."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "The Echo Concert",
+                        "description": "Musical performance using steam-powered instruments amplified by the cavern's natural acoustics."
+                    },
+                    {
+                        "title": "Crystal Alignment",
+                        "description": "Annual maintenance of the light-amplifying crystal arrays."
+                    }
+                ]
+            },
+            "southreach": {
+                "name": "Southreach - The Sun-Baked Mechanism",
+                "info": `Built in the southern deserts, Southreach uses massive solar reflectors to supplement its steam power. The city appears as a mirage of brass and glass rising from the sands.
+
+The Sun-Catcher Array focuses solar energy to superheat steam, creating the most efficient power system in Awakened.`,
+                "characters": [
+                    {
+                        "name": "Sun-Seeker Amara",
+                        "description": "Master of the solar reflection systems and keeper of the light-focusing equations."
+                    },
+                    {
+                        "name": "Dune-Walker Jax",
+                        "description": "Expert in maintaining the vast network of steam pipes buried beneath the shifting sands."
+                    }
+                ],
+                "events": [
+                    {
+                        "title": "Solar Convergence",
+                        "description": "When the sun aligns perfectly with the reflector array, creating a day of immense power."
+                    },
+                    {
+                        "title": "Sand-Gear Purification",
+                        "description": "Ritual cleaning of all mechanical systems to remove abrasive desert sand."
+                    }
+                ]
+            }
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            const lorePanel = document.getElementById('lorePanel');
+            const closePanel = document.getElementById('closePanel');
+            const cityName = document.getElementById('cityName');
+            const cityInfo = document.getElementById('cityInfo');
+            const cityCharacters = document.getElementById('cityCharacters');
+            const cityEvents = document.getElementById('cityEvents');
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const cityMarkers = document.querySelectorAll('.city-marker');
+            const steamContainer = document.getElementById('steamContainer');
+
+            // Create steam particles
+            function createSteamParticles() {
+                for (let i = 0; i < 8; i++) {
+                    const steam = document.createElement('div');
+                    steam.className = 'steam-particle';
+                    steam.style.left = Math.random() * 100 + '%';
+                    steam.style.animationDelay = Math.random() * 4 + 's';
+                    steam.style.opacity = Math.random() * 0.5 + 0.3;
+                    steamContainer.appendChild(steam);
+                }
+            }
+
+            // Show tooltip on marker hover
+            cityMarkers.forEach(marker => {
+                const tooltip = marker.querySelector('.city-tooltip');
+                
+                marker.addEventListener('mouseenter', () => {
+                    tooltip.style.opacity = '1';
+                });
+                
+                marker.addEventListener('mouseleave', () => {
+                    tooltip.style.opacity = '0';
+                });
+                
+                marker.addEventListener('click', () => {
+                    const city = marker.getAttribute('data-city');
+                    showLorePanel(city);
+                });
+            });
+
+            // Tab functionality
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tab = button.getAttribute('data-tab');
+                    
+                    // Update active tab button
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('text-amber', 'border-b-2', 'border-amber');
+                        btn.classList.add('text-parchment/80');
+                    });
+                    button.classList.add('text-amber', 'border-b-2', 'border-amber');
+                    button.classList.remove('text-parchment/80');
+                    
+                    // Update active tab content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`tab-${tab}`).classList.add('active');
+                });
+            });
+
+            // Close panel
+            closePanel.addEventListener('click', () => {
+                lorePanel.classList.remove('active');
+            });
+
+            // Show lore panel
+            function showLorePanel(cityKey) {
+                const city = cityData[cityKey];
+                if (!city) return;
+
+                // Update panel content
+                cityName.textContent = city.name;
+                
+                // Info tab
+                cityInfo.innerHTML = `
+                    <p class="text-parchment/90 leading-relaxed">${city.info}</p>
+                `;
+                
+                // Characters tab
+                cityCharacters.innerHTML = city.characters.map(char => `
+                    <div class="bg-dark-brown/50 border-l-4 border-amber p-4 rounded">
+                        <h4 class="font-cinzel text-amber text-lg mb-2">${char.name}</h4>
+                        <p class="text-parchment/80">${char.description}</p>
+                    </div>
+                `).join('');
+                
+                // Events tab
+                cityEvents.innerHTML = city.events.map(event => `
+                    <div class="bg-dark-brown/50 border-l-4 border-copper p-4 rounded">
+                        <h4 class="font-cinzel text-amber text-lg mb-2">${event.title}</h4>
+                        <p class="text-parchment/80">${event.description}</p>
+                    </div>
+                `).join('');
+                
+                // Set first tab as active
+                tabButtons[0].click();
+                
+                // Show panel
+                lorePanel.classList.add('active');
+            }
+
+            // Initialize
+            createSteamParticles();
+            
+            // Add click outside to close
+            document.addEventListener('click', (e) => {
+                if (lorePanel.classList.contains('active') && 
+                    !lorePanel.contains(e.target) && 
+                    !e.target.classList.contains('city-marker') && 
+                    !e.target.closest('.city-marker')) {
+                    lorePanel.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
